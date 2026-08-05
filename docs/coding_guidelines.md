@@ -11,4 +11,3 @@
 
 - Source code belongs in `src/`.
 - Documentation belongs in `docs/`.
-- Configuration files should remain at the project root.

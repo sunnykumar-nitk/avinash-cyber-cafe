@@ -47,6 +47,7 @@ const wrap = "mx-auto max-w-6xl px-4 py-12";
 const h2 = "text-2xl font-extrabold sm:text-3xl";
 const card = "rounded-2xl border border-blue-100 bg-white p-4 shadow-sm";
 const icons = [[/Ticket/, Train], [/Photo(?!copy)|Scan/, Camera], [/Print|PDF|Typing/, Printer], [/PAN|Aadhaar|Voter|Licence|Passport/, IdCard], [/Admission|Exam|Scholar|Result|Answer|Type|True|Blank|Diagram/, GraduationCap], [/Certificate|Ration|PMAY|MGNREGA|Scheme/, Landmark]] as const;
+const accent: Record<string, string> = { certificates: "#1d4ed8", identity: "#15803d", schemes: "#c2410c", education: "#0369a1", exam: "#b45309", printing: "#0f766e", online: "#4338ca" };
 const popular = ["Caste Certificate", "PAN Card", "Online Form Filling", "OFSS Admission", "Railway Ticket Booking", "Printing and Photocopy"];
 const ask = (name: string) => wa(`Hello, I want to enquire about: ${name}`);
 
@@ -75,17 +76,18 @@ function Services({ t }: { t: T }) {
       {!shown.length && <p>{t("No matching service. Try another word or ask us on WhatsApp.", "कोई सेवा नहीं मिली। दूसरा शब्द खोजें या WhatsApp पर पूछें।")}</p>}
       {shown.map(c => (
         <div key={c.id} className="mt-8">
-          <h3 className="mb-3 border-l-4 border-green-600 pl-3 text-xl font-extrabold">{t(c.en, c.hi)}</h3>
+          <h3 className="mb-3 border-l-4 pl-3 text-xl font-extrabold" style={{ borderColor: accent[c.id], color: accent[c.id] }}>{t(c.en, c.hi)}</h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {c.items.map(i => {
               const [en, hi, den, dhi] = i.split("|");
               const Icon = icons.find(([r]) => r.test(en))?.[1] ?? FileText;
               return (
-                <article key={en} className={card + " flex flex-col transition hover:-translate-y-0.5 hover:shadow-lg"}>
-                  <Icon aria-hidden className="mb-2 text-green-700" />
+                <article key={en} style={{ borderTopColor: accent[c.id] }} className={card + " group flex flex-col border-t-4 transition hover:-translate-y-1 hover:shadow-xl"}>
+                  <span aria-hidden className="mb-3 grid size-12 place-items-center rounded-xl text-white transition group-hover:scale-110" style={{ background: accent[c.id] }}><Icon /></span>
                   <h4 className="text-lg font-semibold leading-snug">{t(en, hi)}</h4>
                   <p className="mb-3 grow text-slate-600">{t(den, dhi)}</p>
-                  <button className={btn + "bg-blue-900 hover:bg-blue-800"} aria-label={`${t("Enquire now", "पूछताछ करें")}: ${t(en, hi)}`} onClick={() => setOpen({ item: i, cat: c })}>{t("Enquire now", "पूछताछ करें")}</button>
+                  <div className="flex gap-2"><button className={btn + "grow bg-blue-700 hover:bg-blue-800"} aria-label={`${t("Enquire now", "पूछताछ करें")}: ${t(en, hi)}`} onClick={() => setOpen({ item: i, cat: c })}>{t("Enquire now", "पूछताछ करें")}</button><a className={btn + "bg-green-700 hover:bg-green-800"} aria-label={`WhatsApp: ${t(en, hi)}`} href={ask(en)} target="_blank" rel="noreferrer"><MessageCircle size={18} /></a></div>
+                
                 </article>);
             })}
           </div>
@@ -110,14 +112,14 @@ function Contact({ t }: { t: T }) {
     <section className={wrap + " grid gap-8 md:grid-cols-2"}>
       <div className="space-y-3">
         <h2 className={h2}>{t("Contact and location", "संपर्क और पता")}</h2>
-        <p className="flex gap-2"><MapPin className="shrink-0" />{t(...address)}</p>
-        <p className="flex gap-2"><Clock className="shrink-0" />{t("Open 10:00 AM to 8:30 PM", "सुबह 10:00 से रात 8:30 बजे तक")}</p>
+        <p className="flex gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4"><MapPin className="shrink-0 text-blue-700" />{t(...address)}</p>
+        <p className="flex gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-4 font-semibold"><Clock className="shrink-0 text-orange-700" />{t("Open 10:00 AM to 8:30 PM", "सुबह 10:00 से रात 8:30 बजे तक")}</p>
         <div className="flex flex-wrap gap-2">
-          <a className={btn + "bg-blue-900"} href={`tel:+91${PHONE}`}><Phone size={18} />{PHONE}</a>
+          <a className={btn + "bg-blue-700"} href={`tel:+91${PHONE}`}><Phone size={18} />{PHONE}</a>
           <a className={btn + "bg-green-700"} href={chat} target="_blank" rel="noreferrer">WhatsApp</a>
-          <a className={btn + "bg-slate-700"} href={maps} target="_blank" rel="noreferrer"><Navigation size={18} />{t("Directions", "रास्ता देखें")}</a>
+          <a className={btn + "bg-orange-700"} href={maps} target="_blank" rel="noreferrer"><Navigation size={18} />{t("Directions", "रास्ता देखें")}</a>
         </div>
-        <iframe title="Map" loading="lazy" className="h-64 w-full rounded-2xl" src={`https://www.google.com/maps?q=${encodeURIComponent(address[0])}&output=embed`} />
+        <iframe title="Map" loading="lazy" className="h-64 w-full rounded-2xl border-4 border-white shadow-lg" src={`https://www.google.com/maps?q=${encodeURIComponent(address[0])}&output=embed`} />
       </div>
       <div className={card}><Enquiry t={t} /></div>
     </section>
@@ -150,24 +152,28 @@ function About({ t }: { t: T }) {
 function Home({ t }: { t: T }) {
   const all = cats.flatMap(c => c.items);
   return (<>
-    <section className="bg-gradient-to-br from-blue-950 to-blue-800 px-4 py-12 text-white sm:py-16">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[3fr_2fr]">
+    <section className="relative overflow-hidden bg-gradient-to-br from-blue-800 via-sky-700 to-green-700 px-4 py-12 text-white sm:py-16">
+      <div aria-hidden className="absolute -top-20 -right-16 size-72 rounded-full bg-orange-400/25 blur-2xl" />
+      <div aria-hidden className="absolute -bottom-24 -left-16 size-72 rounded-full bg-sky-300/25 blur-2xl" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[3fr_2fr]">
         <div>
-          <p className="font-semibold text-green-300">{t("Avinash Cyber Cafe Online", "अविनाश साइबर कैफे ऑनलाइन")}</p>
+          <p className="inline-block rounded-full bg-white/15 px-4 py-1 font-semibold">{t("Welcome to Avinash Cyber Cafe Online", "अविनाश साइबर कैफे ऑनलाइन में आपका स्वागत है")}</p>
           <h1 className="my-3 text-4xl font-extrabold sm:text-5xl">{t("Your Trusted Digital Service Center", "आपका भरोसेमंद डिजिटल सेवा केंद्र")}</h1>
-          <p className="max-w-xl text-lg text-blue-100">{t("Help with online forms, government services, certificates, printing and digital work in Sakhamohan.", "सखमोहन में ऑनलाइन फॉर्म, सरकारी सेवाएँ, प्रमाण पत्र, प्रिंटिंग और डिजिटल काम में मदद।")}</p>
+          <p className="max-w-xl text-lg text-blue-100">{t("Your one-stop destination for online forms, government services, certificates, education applications, printing, and digital assistance.", "ऑनलाइन फॉर्म, सरकारी सेवाएँ, प्रमाण पत्र, शिक्षा आवेदन, प्रिंटिंग और डिजिटल सहायता के लिए एक ही जगह।")}</p>
+          <p className="mt-4 text-xl font-semibold text-amber-200">{t("Your Digital Journey, Our Helping Hand!", "आपका डिजिटल सफ़र, हमारा साथ!")}</p>
           <div className="my-6 flex flex-col gap-3 sm:flex-row">
-            <button className={btn + "bg-white !text-blue-950"} onClick={() => document.getElementById("services")?.scrollIntoView()}>{t("Explore Our Services", "हमारी सेवाएँ देखें")}</button>
+            <button className={btn + "bg-orange-700 hover:bg-orange-800 shadow-lg"} onClick={() => document.getElementById("services")?.scrollIntoView()}>{t("Explore Our Services", "हमारी सेवाएँ देखें")}</button>
             <a className={btn + "bg-green-600"} href={chat} target="_blank" rel="noreferrer"><MessageCircle size={18} />{t("Contact on WhatsApp", "WhatsApp पर संपर्क करें")}</a>
           </div>
-          <ul className="flex flex-wrap gap-4 text-sm">{([["Fast Service", "तेज़ सेवा"], ["Reliable Assistance", "भरोसेमंद सहायता"], ["Multiple Online Services", "अनेक ऑनलाइन सेवाएँ"]] as const).map(x => <li key={x[0]} className="flex items-center gap-1"><BadgeCheck size={18} className="text-green-300" />{t(x[0], x[1])}</li>)}</ul>
+          <ul className="flex flex-wrap gap-4 text-sm">{([["Fast Service", "तेज़ सेवा"], ["Reliable Assistance", "भरोसेमंद सहायता"], ["Multiple Online Services", "अनेक ऑनलाइन सेवाएँ"]] as const).map(x => <li key={x[0]} className="flex items-center gap-1"><BadgeCheck size={18} className="text-amber-200" />{t(x[0], x[1])}</li>)}</ul>
         </div>
-        <div aria-hidden className="grid grid-cols-2 gap-3 rounded-3xl bg-white/10 p-4">
-          {[[Laptop, "Online forms", "ऑनलाइन फॉर्म"], [Landmark, "Certificates", "प्रमाण पत्र"], [Printer, "Printing", "प्रिंटिंग"], [GraduationCap, "Admissions", "नामांकन"]].map(([Icon, en, hi]) => { const I = Icon as typeof Laptop; return <div key={en as string} className="rounded-2xl bg-white p-4 text-center font-semibold text-blue-950"><I size={44} strokeWidth={1.4} className="mx-auto mb-2 text-green-700" />{t(en as string, hi as string)}</div>; })}
+        <div aria-hidden className="grid grid-cols-2 gap-4 rounded-3xl border border-white/30 bg-white/15 p-4">
+          {[[Laptop, "Online forms", "ऑनलाइन फॉर्म"], [Landmark, "Certificates", "प्रमाण पत्र"], [Printer, "Printing", "प्रिंटिंग"], [GraduationCap, "Admissions", "नामांकन"]].map(([Icon, en, hi], n) => { const I = Icon as typeof Laptop; return <div key={en as string} className="rounded-2xl bg-white p-4 text-center shadow-lg motion-safe:hover:-translate-y-1 transition font-semibold text-blue-950"><I size={44} strokeWidth={1.4} className={"float mx-auto mb-2 " + ["text-blue-700", "text-green-700", "text-orange-600", "text-sky-600"][n]} />{t(en as string, hi as string)}</div>; })}
         </div>
       </div>
     </section>
     <section className="mx-auto max-w-6xl px-4 pt-10">
+      <div aria-hidden className="mb-4 h-1 w-24 rounded-full bg-gradient-to-r from-blue-700 via-green-600 to-orange-500" />
       <h2 className={h2}>{t("Popular services", "लोकप्रिय सेवाएँ")}</h2>
       <div className="mt-4 flex flex-wrap gap-2">{popular.map(n => <a key={n} className="rounded-full border border-green-700 bg-white px-4 py-2 font-semibold hover:bg-green-50" href={ask(n)} target="_blank" rel="noreferrer">{t(n, all.find(i => i.startsWith(n + "|"))!.split("|")[1])}</a>)}</div>
     </section>
@@ -209,13 +215,22 @@ export default function App() {
       </Routes>
     </main>
     <footer className="bg-blue-950 px-4 pt-10 pb-24 text-blue-100">
+      <div className="relative mx-auto mb-10 max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-r from-sky-100 to-green-100 px-5 py-8 text-center text-blue-950">
+        <div aria-hidden className="absolute -top-10 -left-10 size-32 rounded-full bg-orange-300/40" />
+        <blockquote className="relative mx-auto max-w-2xl text-2xl font-extrabold">{t("Every Big Achievement Starts with One Small Step. We Are Here to Help You Take Yours!", "हर बड़ी उपलब्धि एक छोटे कदम से शुरू होती है। वह कदम बढ़ाने में हम आपके साथ हैं!")}</blockquote>
+        <p className="relative mt-3">{t("Thank you for trusting Avinash Cyber Cafe Online. Together, let's make your digital journey easier, faster, and brighter.", "अविनाश साइबर कैफे ऑनलाइन पर भरोसा करने के लिए धन्यवाद। आइए, आपके डिजिटल सफ़र को आसान, तेज़ और उज्ज्वल बनाएँ।")}</p>
+      </div>
       <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <div><h2 className="text-xl font-extrabold text-white">Avinash Cyber Cafe Online</h2><p>{t("Online forms, printing and digital assistance near you.", "आपके पास ऑनलाइन फॉर्म, प्रिंटिंग और डिजिटल सहायता।")}</p></div>
         <div className="grid content-start gap-1"><b className="text-white">{t("Quick links", "त्वरित लिंक")}</b>{links.map(([to, en, hi]) => <Link key={to} to={to}>{t(en, hi)}</Link>)}</div>
         <div className="grid content-start gap-1"><b className="text-white">{t("Popular services", "लोकप्रिय सेवाएँ")}</b>{cats.filter(c => c.id !== "exam").slice(0, 5).map(c => <Link key={c.id} to={`/services/${c.id}`}>{t(c.en, c.hi)}</Link>)}</div>
         <address className="grid content-start gap-1 not-italic"><span>{t(...address)}</span><a href={`tel:+91${PHONE}`}>{PHONE}</a><a href={chat} target="_blank" rel="noreferrer">WhatsApp</a><span>10:00 AM – 8:30 PM</span><a className="underline" href={maps} target="_blank" rel="noreferrer">{t("Get directions", "रास्ता देखें")}</a></address>
       </div>
-      <p className="mx-auto mt-8 max-w-6xl border-t border-white/20 pt-4 text-sm">© {new Date().getFullYear()} Avinash Cyber Cafe Online. {t("A private service center, not a government website. Approval of applications is not guaranteed.", "निजी सेवा केंद्र, सरकारी वेबसाइट नहीं। आवेदन की मंज़ूरी की गारंटी नहीं है।")}</p>
+      <p className="mx-auto mt-8 max-w-6xl border-t border-white/20 pt-4 text-sm">© 2026 Avinash Cyber Cafe Online. All rights reserved. {t("A private service center, not a government website. Approval of applications is not guaranteed.", "निजी सेवा केंद्र, सरकारी वेबसाइट नहीं। आवेदन की मंज़ूरी की गारंटी नहीं है।")}</p>
+      <div className="mx-auto mt-4 max-w-6xl border-t border-white/10 pt-4 text-center text-xs text-blue-300">
+        <p>Website Designed &amp; Developed by Avinash Friend</p>
+        <p>Web Design &amp; Development · Powered by Modern Web Technology</p>
+      </div>
     </footer>
     <div className="fixed right-4 bottom-4 z-10 flex flex-col gap-2">
       <a aria-label="Call" className={btn + "!rounded-full !p-3.5 bg-blue-900 shadow-lg sm:!hidden"} href={`tel:+91${PHONE}`}><Phone /></a>

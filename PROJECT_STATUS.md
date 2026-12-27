@@ -1,5 +1,4 @@
 # Status
-Done: setup, src/data.ts (services, edit here), src/App.tsx (all pages, search, filter, modal, enquiry, Hindi/English), src/main.tsx, src/index.css, index.html.
-Run: npm install && npm run dev  (build: npm run build)
-Pending: real shop photos/poster image, check document lists and map pin, deploy.
-Next: split App.tsx into components only if it grows.
+Done: full redesign (src/App.tsx, src/data.ts), SEO tags, favicon, netlify.toml, form fix kept.
+Verified: npm run build, no horizontal overflow at 320-1440px, search, enquiry, language, menu.
+Pending: real shop photos, og:image and canonical URL (needs live domain), confirm document lists.

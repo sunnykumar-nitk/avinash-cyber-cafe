@@ -1,0 +1,10 @@
+@import "tailwindcss";
+html{scroll-behavior:smooth}
+body{font-family:Mukta,sans-serif;color:#0b1f6b;background:#f5f8ff}
+h1,h2,h3{font-family:'Baloo 2',sans-serif;line-height:1.25}
+input,select,textarea{width:100%;border:1px solid #b9c6e8;border-radius:8px;padding:.6rem;background:#fff}
+dialog{margin:auto;width:min(94vw,32rem);border-radius:16px;padding:1.25rem;color:#0b1f6b}
+dialog::backdrop{background:rgb(11 31 107/.6)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:no-preference){.float{animation:float 4s ease-in-out infinite}}
+@keyframes float{50%{transform:translateY(-6px)}}

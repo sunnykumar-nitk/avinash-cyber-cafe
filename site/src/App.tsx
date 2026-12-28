@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { BadgeCheck, Camera, Clock, FileText, GraduationCap, IdCard, Landmark, Laptop, MapPin, Menu, MessageCircle, Navigation, Phone, Printer, Train, X } from "lucide-react";
 import { Cat, cats, PHONE, wa } from "./data";
 import VoiceMessage from "./VoiceMessage";
+import { serviceDocs } from "./docs";
 
 type T = (en: string, hi: string) => string;
 const btn = "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-semibold text-white focus-visible:outline-3 focus-visible:outline-offset-2 ";
@@ -101,9 +102,11 @@ function Services({ t }: { t: T }) {
           <h3 className="text-2xl font-extrabold">{t(oen, ohi)}</h3>
           <p>{t(oden, odhi)}</p>
           <a className={btn + "my-3 w-full bg-green-700"} href={ask(oen)} target="_blank" rel="noreferrer"><MessageCircle size={18} />{t("Quick WhatsApp enquiry", "तुरंत WhatsApp पूछताछ")}</a>
-          <h4 className="font-semibold">{t("Documents usually needed", "आमतौर पर ज़रूरी दस्तावेज़")}</h4>
-          <ul className="list-disc pl-5">{open.cat.docs.map(d => <li key={d[0]}>{t(...d)}</li>)}</ul>
-          <p className="mb-3 text-sm">{t("Please confirm the exact list with us before visiting.", "आने से पहले सही सूची हमसे पूछ लें।")}</p>
+          {open.cat.id !== "exam" && oen !== "Passport Size Photo" && (serviceDocs[oen] ? <>
+            <h4 className="font-semibold">{t("Documents usually needed", "आमतौर पर ज़रूरी दस्तावेज़")}</h4>
+            <ul className="list-disc pl-5">{serviceDocs[oen].map(d => <li key={d[0]}>{t(...d)}</li>)}</ul>
+            <p className="mb-3 text-sm">{t("Please confirm the exact list with us before visiting.", "आने से पहले सही सूची हमसे पूछ लें।")}</p>
+          </> : <p className="mb-3 font-semibold">{t("Contact us to confirm required documents.", "ज़रूरी दस्तावेज़ जानने के लिए हमसे संपर्क करें।")}</p>)}
           <Enquiry t={t} service={oen} />
         </dialog>)}
     </section>
